@@ -146,3 +146,70 @@ def get_section(section: str) -> list[dict]:
             .order_by(KnowledgeBase.id)
         ).mappings().all()
         return [dict(row) for row in rows]
+
+def list_events(limit: int = 100) -> list[dict]:
+    with SessionLocal() as session:
+        rows = session.execute(
+            select(Event)
+            .order_by(Event.id.desc())
+            .limit(limit)
+        ).mappings().all()
+
+        return [dict(row) for row in rows]
+
+
+def list_tickets(limit: int = 100) -> list[dict]:
+    with SessionLocal() as session:
+        rows = session.execute(
+            select(Ticket)
+            .order_by(Ticket.updated_at.desc())
+            .limit(limit)
+        ).mappings().all()
+
+        return [dict(row) for row in rows]
+
+
+def list_messages(ticket_id: int) -> list[dict]:
+    with SessionLocal() as session:
+        rows = session.execute(
+            select(Message)
+            .where(Message.ticket_id == ticket_id)
+            .order_by(Message.id)
+        ).mappings().all()
+
+        return [dict(row) for row in rows]
+
+
+def list_knowledge_base() -> list[dict]:
+    with SessionLocal() as session:
+        rows = session.execute(
+            select(KnowledgeBase)
+            .order_by(
+                KnowledgeBase.section,
+                KnowledgeBase.id,
+            )
+        ).mappings().all()
+
+        return [dict(row) for row in rows]
+
+
+def update_knowledge_base_entry(
+    entry_id: int,
+    title: str,
+    content: str,
+) -> dict | None:
+    with SessionLocal.begin() as session:
+        stmt = (
+            update(KnowledgeBase)
+            .where(KnowledgeBase.id == entry_id)
+            .values(
+                title=title,
+                content=content,
+                updated_at=func.current_timestamp(),
+            )
+            .returning(*KnowledgeBase.__table__.columns)
+        )
+
+        row = session.execute(stmt).mappings().first()
+
+        return dict(row) if row else None
