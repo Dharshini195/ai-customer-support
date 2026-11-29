@@ -150,7 +150,7 @@ def get_section(section: str) -> list[dict]:
 def list_events(limit: int = 100) -> list[dict]:
     with SessionLocal() as session:
         rows = session.execute(
-            select(Event)
+            select(Event.__table__)
             .order_by(Event.id.desc())
             .limit(limit)
         ).mappings().all()
@@ -161,7 +161,7 @@ def list_events(limit: int = 100) -> list[dict]:
 def list_tickets(limit: int = 100) -> list[dict]:
     with SessionLocal() as session:
         rows = session.execute(
-            select(Ticket)
+            select(Ticket.__table__)
             .order_by(Ticket.updated_at.desc())
             .limit(limit)
         ).mappings().all()
@@ -172,7 +172,7 @@ def list_tickets(limit: int = 100) -> list[dict]:
 def list_messages(ticket_id: int) -> list[dict]:
     with SessionLocal() as session:
         rows = session.execute(
-            select(Message)
+            select(Message.__table__)
             .where(Message.ticket_id == ticket_id)
             .order_by(Message.id)
         ).mappings().all()
@@ -183,10 +183,10 @@ def list_messages(ticket_id: int) -> list[dict]:
 def list_knowledge_base() -> list[dict]:
     with SessionLocal() as session:
         rows = session.execute(
-            select(KnowledgeBase)
+            select(KnowledgeBase.__table__)
             .order_by(
                 KnowledgeBase.section,
-                KnowledgeBase.id,
+                KnowledgeBase.title
             )
         ).mappings().all()
 
